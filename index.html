@@ -107,7 +107,7 @@
     }
     .card.trans { background: transparent; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .mark { width: 176px; height: auto; flex: none; color: var(--ink); }
+    .mark { width: 176px; height: auto; display: block; flex: none; color: var(--ink); }
     .brand h2 {
       margin: 0;
       font-size: 54px;
@@ -258,7 +258,7 @@
     }
 
     function horseMark() {
-      return '<svg class="mark" viewBox="0 0 280 120" aria-hidden="true">' +
+      return '<svg xmlns="http://www.w3.org/2000/svg" class="mark" viewBox="0 0 280 120" aria-hidden="true">' +
         '<g fill="currentColor">' +
         '<path d="M48 70c-14 0-22 10-20 22 8-6 14-12 18-16z"/>' +
         '<path d="M52 64Q48 64 48 74Q48 92 70 92L156 92Q176 92 176 78Q176 62 156 60L78 60Q52 60 52 64z"/>' +
@@ -718,6 +718,28 @@
       }
     }
 
+    function cropTransparent(canvas) {
+      var w = canvas.width;
+      var h = canvas.height;
+      var ctx = canvas.getContext("2d");
+      var data = ctx.getImageData(0, 0, w, h).data;
+      function empty(y) {
+        var o = y * w * 4;
+        for (var x = 0; x < w; x++) if (data[o + x * 4 + 3] !== 0) return false;
+        return true;
+      }
+      var top = 0;
+      var bottom = h - 1;
+      while (top < bottom && empty(top)) top++;
+      while (bottom > top && empty(bottom)) bottom--;
+      if (top === 0 && bottom === h - 1) return canvas;
+      var out = document.createElement("canvas");
+      out.width = w;
+      out.height = bottom - top + 1;
+      out.getContext("2d").drawImage(canvas, 0, top, w, out.height, 0, 0, w, out.height);
+      return out;
+    }
+
     function renderPng() {
       return new Promise(function (resolve, reject) {
         var style = document.getElementById("card-style").textContent;
@@ -730,8 +752,9 @@
           var canvas = document.createElement("canvas");
           canvas.width = w * 2;
           canvas.height = h * 2;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/png"));
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(cropTransparent(canvas).toDataURL("image/png"));
         };
         img.onerror = function () { reject(new Error("png")); };
         img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
