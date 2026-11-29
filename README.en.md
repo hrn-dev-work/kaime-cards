@@ -4,7 +4,11 @@
 
 This page draws a green card for Japanese horse-racing picks. It covers WIN5 (five races) and a single G1 race. It counts combinations and yen, and it checks whether two tickets buy the same combination.
 
-There is no install and no account. Open `index.html` in a browser. It also works from a local copy of this repository.
+There is no install and no account.
+
+[Open in the browser](https://hrn-dev-work.github.io/kaime-cards/)
+
+In the repository settings, set Pages to deploy from GitHub Actions. Opening `index.html` from a local copy does the same thing.
 
 ## Samples
 

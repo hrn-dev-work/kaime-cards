@@ -2,7 +2,7 @@
 
 ## 開く
 
-ブラウザで `index.html` を開きます。WIN5の記入例が入っています。上の「G1」で、ジャパンCの記入例に切り替わります。
+[ブラウザで開く](https://hrn-dev-work.github.io/kaime-cards/)。GitHub の Settings → Pages で Source を GitHub Actions にしているときに、このアドレスで開きます。手元の `index.html` でも同じです。WIN5の記入例が入っています。上の「G1」で、ジャパンCの記入例に切り替わります。
 
 入れた内容は、そのブラウザに残ります。「記入例に戻す」は、いま開いているモードだけを例に戻します。
 
