@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>買い目カード</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'">
+  <style id="card-style">
+    :root {
+      --ink: #0c4e0f;
+      --paper: #fdf9ea;
+      --cream: #fef9eb;
+      --mint: #dcf1cb;
+      --app: #f3efe2;
+      --line: #d7e0cf;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", Meiryo, "Noto Sans CJK JP", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--app);
+      color: #1c2418;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+    header.top h1 { font-size: 28px; margin: 0 0 6px; color: var(--ink); letter-spacing: 0.02em; }
+    header.top p { margin: 0; max-width: 40rem; }
+    .tabs { display: flex; gap: 8px; margin: 16px 0; }
+    .tabs button {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 8px 18px;
+      cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .layout { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .panel {
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; color: var(--ink); }
+    label { display: block; font-size: 13px; font-weight: 700; color: #245028; margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      color: #1c2418;
+      background: #fff;
+      border: 1px solid #b7c7b2;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ticket {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      background: var(--paper);
+    }
+    .ticket-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ticket-bar strong { margin-right: auto; }
+    .pts { font-variant-numeric: tabular-nums; color: var(--ink); }
+    button {
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 10px;
+    }
+    button.primary { background: var(--ink); color: #fff; }
+    button.ghost { border-color: transparent; background: transparent; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .warn { color: #7a3412; font-size: 14px; margin: 8px 0 0; }
+    .warn:empty { display: none; }
+    .preview-col { position: sticky; top: 12px; }
+    .frame { overflow: auto; border-radius: 18px; }
+    .frame.show-grid {
+      padding: 8px;
+      background:
+        linear-gradient(45deg, #e7e1d2 25%, transparent 25%),
+        linear-gradient(-45deg, #e7e1d2 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7e1d2 75%),
+        linear-gradient(-45deg, transparent 75%, #e7e1d2 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #f7f4ea;
+    }
+    .card {
+      width: 760px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 28px 32px 22px;
+      font-family: var(--font);
+    }
+    .card.trans { background: transparent; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .mark { width: 176px; height: auto; flex: none; color: var(--ink); }
+    .brand h2 {
+      margin: 0;
+      font-size: 54px;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      font-weight: 700;
+    }
+    .brand .sub {
+      margin: 4px 0 0;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand .sub:empty { display: none; }
+    .block {
+      margin-top: 16px;
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--cream);
+    }
+    .hd {
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .hd .right { white-space: nowrap; }
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 72px;
+      padding: 8px 16px 8px 20px;
+      background: var(--cream);
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .line.alt { background: var(--mint); }
+    .lab { width: 210px; flex: none; line-height: 1.25; }
+    .nums { display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: flex-end; flex: 1; }
+    .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+    .n {
+      width: 42px;
+      height: 42px;
+      border: 2.5px solid var(--ink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-size: 18px;
+      font-weight: 700;
+      background: transparent;
+    }
+    .total {
+      margin-top: 16px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .note {
+      text-align: center;
+      font-weight: 700;
+      font-size: 22px;
+      margin: 12px 0 0;
+    }
+    .empty {
+      margin: 18px 0 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    footer.foot { margin-top: 28px; color: #4d5c48; font-size: 13px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview-col { position: static; }
+      button { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>買い目カード</h1>
+      <p>WIN5とG1の買い目を、貼れる画像にします。点数と金額を計算し、口のあいだで組み合わせが重なっていないかも見ます。入力はこのブラウザの中だけに残ります。</p>
+    </header>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-win5" role="tab" aria-selected="true">WIN5</button>
+      <button type="button" id="tab-g1" role="tab" aria-selected="false">G1</button>
+    </div>
+    <div class="layout">
+      <form class="panel" id="editor" autocomplete="off"></form>
+      <div class="preview-col">
+        <div class="actions">
+          <button type="button" class="primary" id="save">PNGを保存</button>
+          <button type="button" id="copy">テキストをコピー</button>
+        </div>
+        <div class="frame">
+          <article class="card" id="card" aria-label="買い目カードの見本"></article>
+        </div>
+        <p class="warn" id="warnings" role="status"></p>
+      </div>
+    </div>
+    <footer class="foot">
+      <p>JRAへの投票はしません。1点の金額の初期値は100円です。合計は口ごとの点数を足した金額で、重複があっても差し引きません。重なりはカードの下の一文に出します。</p>
+      <p id="selftest" hidden></p>
+    </footer>
+  </div>
+  <script src="kaime.js"></script>
+  <script>
+    var K = window.Kaime;
+    var KEY = "kaime-card-v1";
+    var state = loadState();
+
+    var editor = document.getElementById("editor");
+    var card = document.getElementById("card");
+    var warnings = document.getElementById("warnings");
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return K.sampleState();
+        var data = JSON.parse(raw);
+        if (!data || !data.win5 || !data.g1 || !Array.isArray(data.win5.tickets)) return K.sampleState();
+        if (typeof data.unitYen !== "number") data.unitYen = 100;
+        if (data.mode !== "g1") data.mode = "win5";
+        return data;
+      } catch (e) {
+        return K.sampleState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくても画面は残す */ }
+    }
+
+    function horseMark() {
+      return '<svg class="mark" viewBox="0 0 280 120" aria-hidden="true">' +
+        '<g fill="currentColor">' +
+        '<path d="M48 70c-14 0-22 10-20 22 8-6 14-12 18-16z"/>' +
+        '<path d="M52 64Q48 64 48 74Q48 92 70 92L156 92Q176 92 176 78Q176 62 156 60L78 60Q52 60 52 64z"/>' +
+        '<path d="M150 62L176 34L164 30L142 60z"/>' +
+        '<path d="M168 34L202 30Q210 34 206 44L174 48z"/>' +
+        '<path d="M166 32L170 14L180 30z"/>' +
+        '<path d="M72 90L58 112L70 112L84 90z"/>' +
+        '<path d="M98 90L96 112L108 112L110 90z"/>' +
+        '<path d="M132 90L128 112L140 112L146 90z"/>' +
+        '<path d="M158 88L186 112L198 108L166 84z"/>' +
+        '<path d="M118 58C140 40 168 38 184 46L176 54C158 48 140 52 124 64z"/>' +
+        '<circle cx="124" cy="48" r="10"/>' +
+        '<path d="M116 44C128 34 148 34 154 40C140 42 128 46 120 52z"/>' +
+        '<path d="M136 50C156 46 176 48 190 54L186 60C170 54 152 54 138 58z"/>' +
+        "</g>" +
+        '<path d="M20 116C90 124 190 120 260 108" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' +
+        "</svg>";
+    }
+
+    function setMode(mode) {
+      state.mode = mode === "g1" ? "g1" : "win5";
+      document.getElementById("tab-win5").setAttribute("aria-selected", state.mode === "win5" ? "true" : "false");
+      document.getElementById("tab-g1").setAttribute("aria-selected", state.mode === "g1" ? "true" : "false");
+      if (location.hash !== "#" + state.mode) history.replaceState(null, "", "#" + state.mode);
+      saveState();
+      renderEditor();
+      paint();
+    }
+
+    function field(label, control) {
+      var wrap = document.createElement("label");
+      wrap.appendChild(document.createTextNode(label));
+      wrap.appendChild(control);
+      return wrap;
+    }
+
+    function textInput(bind, value, placeholder) {
+      var input = document.createElement("input");
+      input.type = "text";
+      input.dataset.bind = bind;
+      input.value = value || "";
+      if (placeholder) input.placeholder = placeholder;
+      return input;
+    }
+
+    function smallButton(action, index, text) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.act = action;
+      b.dataset.index = String(index);
+      b.textContent = text;
+      return b;
+    }
+
+    function renderEditor() {
+      var focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.bind : "";
+      var selStart = document.activeElement && document.activeElement.selectionStart;
+      editor.innerHTML = "";
+      var h = document.createElement("h2");
+      h.textContent = state.mode === "g1" ? "G1の買い目" : "WIN5の買い目";
+      editor.appendChild(h);
+
+      var unit = document.createElement("input");
+      unit.type = "number";
+      unit.min = "1";
+      unit.step = "100";
+      unit.id = "unit";
+      unit.value = String(state.unitYen || 100);
+      editor.appendChild(field("1点あたり（円）", unit));
+
+      var trans = document.createElement("input");
+      trans.type = "checkbox";
+      trans.id = "transparent";
+      trans.checked = !!state.transparent;
+      trans.style.width = "auto";
+      var transLabel = document.createElement("label");
+      transLabel.style.display = "flex";
+      transLabel.style.alignItems = "center";
+      transLabel.style.gap = "8px";
+      transLabel.appendChild(trans);
+      transLabel.appendChild(document.createTextNode("背景を透明にする"));
+      editor.appendChild(transLabel);
+
+      if (state.mode === "win5") renderWin5();
+      else renderG1();
+
+      var tools = document.createElement("div");
+      tools.className = "actions";
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "primary";
+      add.id = "add";
+      add.textContent = "口を追加";
+      var sample = document.createElement("button");
+      sample.type = "button";
+      sample.id = "sample";
+      sample.textContent = "記入例に戻す";
+      tools.appendChild(add);
+      tools.appendChild(sample);
+      editor.appendChild(tools);
+
+      if (focus) {
+        var again = editor.querySelector('[data-bind="' + focus.replace(/"/g, "") + '"]');
+        if (again) {
+          again.focus();
+          if (typeof selStart === "number") {
+            try { again.setSelectionRange(selStart, selStart); } catch (e) { /* number inputs */ }
+          }
+        }
+      }
+    }
+
+    function renderWin5() {
+      var data = state.win5;
+      editor.appendChild(field("題名", textInput("win5.title", data.title, "WIN5 買い目")));
+      editor.appendChild(field("カード下の一文（空欄なら自動）", textInput("win5.note", data.note, "組み合わせの重複なし")));
+      var raceBox = document.createElement("div");
+      raceBox.className = "row2";
+      for (var i = 0; i < 5; i++) {
+        raceBox.appendChild(field("レース" + (i + 1), textInput("win5.races." + i, data.races[i] || "", "東京11R")));
+      }
+      editor.appendChild(raceBox);
+      data.tickets.forEach(function (ticket, index) {
+        editor.appendChild(win5Ticket(ticket, index));
+      });
+    }
+
+    function win5Ticket(ticket, index) {
+      var box = document.createElement("div");
+      box.className = "ticket";
+      var bar = document.createElement("div");
+      bar.className = "ticket-bar";
+      var name = document.createElement("strong");
+      name.textContent = "第" + (index + 1) + "口";
+      var pts = document.createElement("span");
+      pts.className = "pts";
+      pts.dataset.ticketPoints = "win5-" + index;
+      bar.appendChild(name);
+      bar.appendChild(pts);
+      bar.appendChild(smallButton("up", index, "上へ"));
+      bar.appendChild(smallButton("down", index, "下へ"));
+      bar.appendChild(smallButton("dup", index, "複製"));
+      bar.appendChild(smallButton("del", index, "削除"));
+      box.appendChild(bar);
+      box.appendChild(field("名前（空なら第" + (index + 1) + "口）", textInput("win5.tickets." + index + ".label", ticket.label, "")));
+      for (var r = 0; r < 5; r++) {
+        var race = state.win5.races[r] || "レース" + (r + 1);
+        box.appendChild(field(race, textInput("win5.tickets." + index + ".horses." + r, (ticket.horses || [])[r] || "", "4 15")));
+      }
+      return box;
+    }
+
+    function renderG1() {
+      var data = state.g1;
+      editor.appendChild(field("題名", textInput("g1.title", data.title, "G1 買い目")));
+      editor.appendChild(field("レース名", textInput("g1.raceName", data.raceName, "ジャパンC")));
+      editor.appendChild(field("カード下の一文（空欄なら自動）", textInput("g1.note", data.note, "組み合わせの重複なし")));
+      data.tickets.forEach(function (ticket, index) {
+        editor.appendChild(g1Ticket(ticket, index));
+      });
+    }
+
+    function g1Ticket(ticket, index) {
+      var box = document.createElement("div");
+      box.className = "ticket";
+      var bar = document.createElement("div");
+      bar.className = "ticket-bar";
+      var name = document.createElement("strong");
+      name.textContent = "第" + (index + 1) + "口";
+      var pts = document.createElement("span");
+      pts.className = "pts";
+      pts.dataset.ticketPoints = "g1-" + index;
+      bar.appendChild(name);
+      bar.appendChild(pts);
+      bar.appendChild(smallButton("up", index, "上へ"));
+      bar.appendChild(smallButton("down", index, "下へ"));
+      bar.appendChild(smallButton("dup", index, "複製"));
+      bar.appendChild(smallButton("del", index, "削除"));
+      box.appendChild(bar);
+      box.appendChild(field("名前（空なら第" + (index + 1) + "口）", textInput("g1.tickets." + index + ".label", ticket.label, "本線")));
+
+      var kind = document.createElement("select");
+      kind.dataset.bind = "g1.tickets." + index + ".kind";
+      K.KINDS.forEach(function (item) {
+        var opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.label;
+        if (item.id === ticket.kind) opt.selected = true;
+        kind.appendChild(opt);
+      });
+      box.appendChild(field("券種", kind));
+
+      var methods = K.methodsFor(ticket.kind);
+      if (methods.length > 1) {
+        var method = document.createElement("select");
+        method.dataset.bind = "g1.tickets." + index + ".method";
+        methods.forEach(function (id) {
+          var opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = K.METHOD_LABEL[id] || id;
+          if (id === ticket.method) opt.selected = true;
+          method.appendChild(opt);
+        });
+        box.appendChild(field("方式", method));
+      }
+
+      if (ticket.kind === "umatan" && ticket.method === "nagashi") {
+        var side = document.createElement("select");
+        side.dataset.bind = "g1.tickets." + index + ".axisSide";
+        [["first", "軸は1着"], ["second", "軸は2着"]].forEach(function (pair) {
+          var opt = document.createElement("option");
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          if (pair[0] === ticket.axisSide) opt.selected = true;
+          side.appendChild(opt);
+        });
+        box.appendChild(field("軸の位置", side));
+      }
+
+      fieldsFor(ticket).forEach(function (spec) {
+        var control = spec.wide
+          ? document.createElement("textarea")
+          : document.createElement("input");
+        if (!spec.wide) control.type = "text";
+        control.dataset.bind = "g1.tickets." + index + ".texts." + spec.key;
+        control.value = (ticket.texts && ticket.texts[spec.key]) || "";
+        control.placeholder = spec.placeholder;
+        box.appendChild(field(spec.label, control));
+      });
+      return box;
+    }
+
+    function fieldsFor(ticket) {
+      var method = ticket.method;
+      var kind = K.kindById(ticket.kind);
+      if (kind.slots === 1 || method === "list") {
+        return [{ key: "list", label: "馬番", placeholder: "9 16" }];
+      }
+      if (method === "box") return [{ key: "box", label: "馬番", placeholder: "3 4 9 16" }];
+      if (method === "lines") {
+        var ph = kind.slots === 3 ? "9-4-16, 9-16-3" : "9-16, 9-4";
+        return [{ key: "lines", label: "組み合わせ", placeholder: ph, wide: true }];
+      }
+      if (method === "formation") {
+        var labels = kind.ordered ? ["1着", "2着", "3着"] : ["1列", "2列", "3列"];
+        var out = [];
+        for (var i = 0; i < kind.slots; i++) out.push({ key: "col" + (i + 1), label: labels[i], placeholder: "9 16" });
+        return out;
+      }
+      if (method === "nagashi2") {
+        return [
+          { key: "axis", label: "軸1", placeholder: "9" },
+          { key: "axis2", label: "軸2", placeholder: "4" },
+          { key: "opp", label: "相手", placeholder: "3 16" },
+        ];
+      }
+      if (ticket.kind === "sanrentan") {
+        return [
+          { key: "axis", label: "1着", placeholder: "9" },
+          { key: "opp", label: "2着・3着", placeholder: "4 16 3" },
+        ];
+      }
+      if (ticket.kind === "umatan") {
+        return [
+          { key: "axis", label: "軸", placeholder: "9" },
+          { key: "opp", label: "相手", placeholder: "4 16" },
+        ];
+      }
+      return [
+        { key: "axis", label: "軸", placeholder: "9" },
+        { key: "opp", label: "相手", placeholder: "4 16 3" },
+      ];
+    }
+
+    function setPath(path, value) {
+      var parts = path.split(".");
+      var cur = state;
+      for (var i = 0; i < parts.length - 1; i++) {
+        if (cur[parts[i]] == null) return;
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = value;
+    }
+
+    function paint() {
+      var view = K.buildView(state);
+      card.className = "card" + (view.transparent ? " trans" : "");
+      card.parentElement.classList.toggle("show-grid", view.transparent);
+      card.innerHTML = "";
+      var brand = document.createElement("div");
+      brand.className = "brand";
+      brand.insertAdjacentHTML("beforeend", horseMark());
+      var titles = document.createElement("div");
+      var h = document.createElement("h2");
+      h.textContent = view.title;
+      var sub = document.createElement("p");
+      sub.className = "sub";
+      sub.textContent = view.subtitle;
+      titles.appendChild(h);
+      titles.appendChild(sub);
+      brand.appendChild(titles);
+      card.appendChild(brand);
+
+      if (!view.blocks.length) {
+        var empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "口を追加すると、ここに出ます";
+        card.appendChild(empty);
+      }
+
+      view.blocks.forEach(function (block) {
+        var box = document.createElement("section");
+        box.className = "block";
+        var hd = document.createElement("div");
+        hd.className = "hd";
+        var left = document.createElement("span");
+        left.textContent = block.left;
+        var right = document.createElement("span");
+        right.className = "right";
+        right.textContent = block.right;
+        hd.appendChild(left);
+        hd.appendChild(right);
+        box.appendChild(hd);
+        block.rows.forEach(function (row, index) {
+          var line = document.createElement("div");
+          line.className = "line" + (index % 2 === 1 ? " alt" : "");
+          var lab = document.createElement("span");
+          lab.className = "lab";
+          lab.textContent = row.label;
+          line.appendChild(lab);
+          var nums = document.createElement("span");
+          nums.className = "nums";
+          row.groups.forEach(function (group) {
+            if (!group.length) return;
+            var grp = document.createElement("span");
+            grp.className = "grp";
+            group.forEach(function (n) {
+              var chip = document.createElement("span");
+              chip.className = "n";
+              chip.textContent = String(n);
+              grp.appendChild(chip);
+            });
+            nums.appendChild(grp);
+          });
+          line.appendChild(nums);
+          box.appendChild(line);
+        });
+        card.appendChild(box);
+      });
+
+      if (view.blocks.length) {
+        var total = document.createElement("div");
+        total.className = "total";
+        var tl = document.createElement("span");
+        tl.textContent = view.totalLeft;
+        var tr = document.createElement("span");
+        tr.textContent = view.totalRight;
+        total.appendChild(tl);
+        total.appendChild(tr);
+        card.appendChild(total);
+        if (view.note) {
+          var note = document.createElement("p");
+          note.className = "note";
+          note.textContent = view.note;
+          card.appendChild(note);
+        }
+      }
+
+      document.querySelectorAll("[data-ticket-points]").forEach(function (node) {
+        var parts = node.dataset.ticketPoints.split("-");
+        var list = parts[0] === "g1" ? view.mode === "g1" ? view.blocks : [] : view.mode === "win5" ? view.blocks : [];
+        var block = list[Number(parts[1])];
+        node.textContent = block ? block.points + "点" : "";
+      });
+      warnings.textContent = view.warnings.join(" ");
+      card.dataset.note = view.note;
+      card.dataset.total = view.totalRight;
+    }
+
+    function tickets() {
+      return state.mode === "g1" ? state.g1.tickets : state.win5.tickets;
+    }
+
+    function move(index, dir) {
+      var list = tickets();
+      var next = index + dir;
+      if (next < 0 || next >= list.length) return;
+      var item = list[index];
+      list.splice(index, 1);
+      list.splice(next, 0, item);
+    }
+
+    function onClick(event) {
+      var button = event.target.closest("button");
+      if (!button || !editor.contains(button)) return;
+      event.preventDefault();
+      if (button.id === "add") {
+        if (tickets().length >= 12) return;
+        tickets().push(state.mode === "g1" ? K.emptyG1Ticket() : K.emptyWin5Ticket());
+      } else if (button.id === "sample") {
+        if (state.mode === "g1") state.g1 = K.sampleG1();
+        else state.win5 = K.sampleWin5();
+      } else if (button.dataset.act) {
+        var index = Number(button.dataset.index);
+        var list = tickets();
+        if (button.dataset.act === "del") list.splice(index, 1);
+        if (button.dataset.act === "dup") list.splice(index + 1, 0, JSON.parse(JSON.stringify(list[index])));
+        if (button.dataset.act === "up") move(index, -1);
+        if (button.dataset.act === "down") move(index, 1);
+      } else return;
+      saveState();
+      renderEditor();
+      paint();
+    }
+
+    function onInput(event) {
+      var t = event.target;
+      if (t.id === "unit") {
+        if (t.value === "") return;
+        var n = Math.floor(Number(t.value));
+        if (!isFinite(n) || n < 1) return;
+        state.unitYen = n;
+        saveState();
+        paint();
+        return;
+      }
+      if (t.id === "transparent") {
+        state.transparent = t.checked;
+        saveState();
+        paint();
+        return;
+      }
+      if (!t.dataset.bind) return;
+      setPath(t.dataset.bind, t.value);
+      var structural = /\.(kind|method|axisSide)$/.test(t.dataset.bind);
+      if (structural) {
+        var ticket = state.g1.tickets[Number(t.dataset.bind.split(".")[2])];
+        var allowed = K.methodsFor(ticket.kind);
+        if (allowed.indexOf(ticket.method) < 0) ticket.method = allowed[0];
+        saveState();
+        renderEditor();
+        paint();
+        return;
+      }
+      saveState();
+      paint();
+      if (state.mode === "win5" && /^win5\.races\./.test(t.dataset.bind)) {
+        var labels = editor.querySelectorAll(".ticket label");
+        labels.forEach(function (label) {
+          var input = label.querySelector("input");
+          if (!input) return;
+          var match = (input.dataset.bind || "").match(/\.horses\.(\d+)$/);
+          if (!match) return;
+          var raceNo = Number(match[1]);
+          label.childNodes[0].nodeValue = state.win5.races[raceNo] || "レース" + (raceNo + 1);
+        });
+      }
+    }
+
+    function renderPng() {
+      return new Promise(function (resolve, reject) {
+        var style = document.getElementById("card-style").textContent;
+        var w = card.offsetWidth;
+        var h = card.offsetHeight;
+        var xhtml = '<div xmlns="http://www.w3.org/1999/xhtml"><style>' + style + "</style>" + card.outerHTML + "</div>";
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xhtml + "</foreignObject></svg>";
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement("canvas");
+          canvas.width = w * 2;
+          canvas.height = h * 2;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = function () { reject(new Error("png")); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      });
+    }
+
+    function downloadCard() {
+      renderPng().then(function (url) {
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = (state.mode === "g1" ? "g1" : "win5") + "-kaime.png";
+        link.click();
+      });
+    }
+
+    function copyText() {
+      var text = K.viewToText(K.buildView(state));
+      var button = document.getElementById("copy");
+      function done() {
+        var prev = button.textContent;
+        button.textContent = "コピーしました";
+        setTimeout(function () { button.textContent = prev; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else {
+        fallback(text);
+        done();
+      }
+    }
+
+    function fallback(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); } catch (e) { /* 失敗しても入力は残っている */ }
+      area.remove();
+    }
+
+    document.getElementById("tab-win5").addEventListener("click", function () { setMode("win5"); });
+    document.getElementById("tab-g1").addEventListener("click", function () { setMode("g1"); });
+    document.getElementById("save").addEventListener("click", downloadCard);
+    document.getElementById("copy").addEventListener("click", copyText);
+    editor.addEventListener("input", onInput);
+    editor.addEventListener("change", onInput);
+    editor.addEventListener("click", onClick);
+
+    if (location.hash === "#g1" || location.hash === "#win5") state.mode = location.hash.slice(1);
+    setMode(state.mode);
+
+    if (new URLSearchParams(location.search).get("selftest") === "1") {
+      var sample = K.sampleState();
+      var win = K.buildView(sample);
+      sample.mode = "g1";
+      var g1 = K.buildView(sample);
+      var mathOk = win.blocks[0].points === 48 && win.blocks[1].points === 16 && win.totalPoints === 64 &&
+        win.note === "組み合わせの重複なし" && g1.totalPoints === 9 && g1.blocks.length === 3;
+      var horse = document.querySelector('[data-bind="win5.tickets.0.horses.4"]');
+      horse.value = "9";
+      horse.dispatchEvent(new Event("input", { bubbles: true }));
+      var afterEdit = card.dataset.total === "40点・4,000円";
+      document.getElementById("tab-g1").click();
+      var g1Shown = card.innerText.indexOf("ジャパンC") >= 0 && card.dataset.total === "9点・900円";
+      document.getElementById("tab-win5").click();
+      var back = card.dataset.total === "40点・4,000円";
+      renderPng().then(function (url) {
+        var pngOk = url.indexOf("data:image/png") === 0 && url.length > 5000;
+        var pass = mathOk && afterEdit && g1Shown && back && pngOk;
+        document.documentElement.dataset.selftest = pass ? "pass" : "fail";
+        document.getElementById("selftest").textContent = [
+          pass ? "selftest pass" : "selftest fail",
+          "math=" + mathOk,
+          "edit=" + afterEdit,
+          "g1=" + g1Shown,
+          "back=" + back,
+          "png=" + pngOk,
+          "bytes=" + url.length
+        ].join(" ");
+      }).catch(function () {
+        document.documentElement.dataset.selftest = "fail";
+        document.getElementById("selftest").textContent = "selftest fail png";
+      });
+    }
+  </script>
+</body>
+</html>
